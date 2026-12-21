@@ -35,11 +35,6 @@
                                             <constraint firstAttribute="width" constant="100" id="w1"/>
                                             <constraint firstAttribute="height" constant="100" id="h1"/>
                                         </constraints>
-                                        <userDefinedRuntimeAttributes>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                                <real key="value" value="22"/>
-                                            </userDefinedRuntimeAttribute>
-                                        </userDefinedRuntimeAttributes>
                                     </view>
                                 </subviews>
                                 <constraints>
