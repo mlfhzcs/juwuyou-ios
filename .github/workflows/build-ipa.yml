@@ -5,6 +5,10 @@ on:
   push:
     branches: [ main, master ]
 
+concurrency:
+  group: ipa-build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-latest
