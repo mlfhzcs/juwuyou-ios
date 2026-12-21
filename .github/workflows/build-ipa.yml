@@ -20,7 +20,7 @@ jobs:
       - name: 生成 Xcode 工程
         run: |
           cd VIPVideo
-          xcodegen generate
+          xcodegen generate 2>&1 || { echo "=== xcodegen 失败，打印 project.yml ==="; cat project.yml; exit 1; }
           echo "Swift 文件数: $(find . -name '*.swift' | wc -l)"
 
       - name: 编译 App（免签名）
