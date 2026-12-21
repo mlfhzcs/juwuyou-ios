@@ -19,13 +19,12 @@ jobs:
 
       - name: 生成 Xcode 工程
         run: |
-          cd VIPVideo
-          xcodegen generate 2>&1 || { echo "=== xcodegen 失败，打印 project.yml ==="; cat project.yml; exit 1; }
-          echo "Swift 文件数: $(find . -name '*.swift' | wc -l)"
+          # project.yml 在仓库根目录，直接在此生成
+          xcodegen generate
+          echo "Swift 文件数: $(find VIPVideo -name '*.swift' | wc -l)"
 
       - name: 编译 App（免签名）
         run: |
-          cd VIPVideo
           mkdir -p build
           xcodebuild -project VIPVideo.xcodeproj \
             -scheme VIPVideo \
@@ -38,19 +37,18 @@ jobs:
 
       - name: 打包 IPA
         run: |
-          cd VIPVideo
           APP_PATH=$(find build/DerivedData -name "*.app" -type d | head -1)
           echo "APP: $APP_PATH"
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           cd build/ipa
           zip -qry ../剧无忧.ipa Payload
-          cd ..
-          ls -lh 剧无忧.ipa
+          cd ../..
+          ls -lh build/剧无忧.ipa
 
       - name: 上传 IPA
         uses: actions/upload-artifact@v4
         with:
           name: 剧无忧-IPA
-          path: VIPVideo/build/剧无忧.ipa
+          path: build/剧无忧.ipa
           retention-days: 30
