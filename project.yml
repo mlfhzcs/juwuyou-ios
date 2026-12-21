@@ -45,6 +45,6 @@ targets:
         NSAllowsArbitraryLoadsInWebContent: true
         NSAllowsLocalNetworking: true
     entitlements:
-      path: VIPVideo/VIPVideo.entitlements
-      properties: {}
+      properties:
+        com.apple.security.application-groups: []
 
