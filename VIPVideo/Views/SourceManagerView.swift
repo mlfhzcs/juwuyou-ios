@@ -79,7 +79,7 @@ struct SourceManagerView: View {
             // 序号/图标
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(sm.currentID == source.id ? AnyView(Theme.gradPink) : AnyView(Theme.card))
+                    .fill(sm.currentID == source.id ? Color.pink : Color.white.opacity(0.08))
                     .frame(width: 40, height: 40)
                 Image(systemName: source.kind == .ddys ? "tv.fill" : "network")
                     .font(.system(size: 18)).foregroundColor(.white)
