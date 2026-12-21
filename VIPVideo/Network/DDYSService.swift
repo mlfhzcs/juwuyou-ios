@@ -68,7 +68,7 @@ enum DDYSService {
     // MARK: - 网络
     static func fetchList(page: Int) async throws -> VideoListResult {
         let path = page <= 1 ? "/movie/" : "/movie/page/\(page)"
-        let html = try await get(path)
+        let html = try await getString(path)
         let items = parseList(html)
         return VideoListResult(items: items, pageCount: 267)
     }
@@ -96,7 +96,7 @@ enum DDYSService {
     }
 
     static func fetchDetail(slug: String) async throws -> Video? {
-        let html = try await get("/movie/\(slug)")
+        let html = try await getString("/movie/\(slug)")
         let eps = parseDetail(html)
         guard !eps.isEmpty else { return nil }
         var v = Video()
@@ -123,6 +123,13 @@ enum DDYSService {
             throw APIError.invalidResponse
         }
         return data
+    }
+
+    /// 返回 UTF-8 字符串（HTML 解析用）
+    private static func getString(_ path: String) async throws -> String {
+        let data = try await get(path)
+        return String(data: data, encoding: .utf8)
+            ?? String(decoding: data, as: UTF8.self)
     }
 
     private static func firstCapture(in text: String, pattern: String) -> String? {
