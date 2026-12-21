@@ -7,20 +7,16 @@ settings:
   base:
     PRODUCT_BUNDLE_IDENTIFIER: com.vipvideo.app
     PRODUCT_NAME: VIPVideo
-    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
-    SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
-    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
   configs:
     Debug:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
-      GCC_OPTIMIZATION_LEVEL: "0"
     Release:
       SWIFT_OPTIMIZATION_LEVEL: "-O"
 
@@ -31,11 +27,12 @@ targets:
     sources:
       - path: VIPVideo
     infoPlist:
-      UILaunchStoryboardName: LaunchScreen
       CFBundleDisplayName: 剧无忧
-      CFBundleName: 剧无忧
+      CFBundleName: VIPVideo
+      UILaunchStoryboardName: LaunchScreen
       LSRequiresIPhoneOS: true
-      UIRequiredDeviceCapabilities: [arm64]
+      UIRequiredDeviceCapabilities:
+        - arm64
       UISupportedInterfaceOrientations:
         - UIInterfaceOrientationPortrait
         - UIInterfaceOrientationLandscapeLeft
@@ -44,7 +41,3 @@ targets:
         NSAllowsArbitraryLoads: true
         NSAllowsArbitraryLoadsInWebContent: true
         NSAllowsLocalNetworking: true
-    entitlements:
-      properties:
-        com.apple.security.application-groups: []
-
