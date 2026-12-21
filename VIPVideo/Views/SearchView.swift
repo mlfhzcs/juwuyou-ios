@@ -151,7 +151,7 @@ struct FlowLayout: Layout {
         var y = bounds.minY
         for row in rows {
             var x = bounds.minX
-            for item in row {
+            for item in row.items {
                 item.view.place(at: CGPoint(x: x, y: y + (row.maxHeight - item.size.height) / 2),
                                 proposal: ProposedViewSize(item.size))
                 x += item.size.width + spacing
