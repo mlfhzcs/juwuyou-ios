@@ -1,0 +1,60 @@
+name: 编译剧无忧 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 40
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 xcodegen
+        run: brew install xcodegen
+
+      - name: 选择 Xcode
+        run: |
+          ls /Applications/ | grep Xcode
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: 生成 Xcode 工程
+        run: |
+          cd VIPVideo
+          xcodegen generate
+
+      - name: 编译（免签名，模拟器通用归档）
+        run: |
+          cd VIPVideo
+          mkdir -p build
+          xcodebuild -project VIPVideo.xcodeproj \
+            -scheme VIPVideo \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 手动打包成 IPA（Payload/.app → zip）
+        run: |
+          cd VIPVideo
+          APP_PATH=$(find build/DerivedData -name "*.app" -type d | head -1)
+          echo "APP: $APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../剧无忧.ipa Payload
+          cd ..
+          ls -lh 剧无忧.ipa
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 剧无忧-IPA
+          path: VIPVideo/build/剧无忧.ipa
+          retention-days: 30
