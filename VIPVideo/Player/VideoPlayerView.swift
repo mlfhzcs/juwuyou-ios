@@ -48,7 +48,7 @@ struct PlayerContainer: View {
     @State private var showSkipIntro = false
     @State private var adFilterEnabled = true
 
-    private let lines = video.playLines
+    private var lines: [PlayLine] { video.playLines }
 
     var body: some View {
         ZStack {
@@ -131,52 +131,67 @@ struct PlayerContainer: View {
     }
 
     // MARK: - 顶部栏
+    private let speedOptions: [Float] = [0.75, 1.0, 1.25, 1.5, 2.0]
+
     private var topBar: some View {
         HStack(spacing: 12) {
-            Button { dismiss() } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Color.black.opacity(0.45))
-                    .clipShape(Circle())
-            }
-            .buttonStyle(.plain)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(video.vod_name).font(.subheadline.weight(.semibold)).foregroundColor(.white).lineLimit(1)
-                Text(episode.title).font(.caption2).foregroundColor(.white.opacity(0.7)).lineLimit(1)
-            }
+            dismissButton
+            titleStack
             Spacer()
-
-            Menu {
-                Toggle(isOn: $adFilterEnabled) {
-                    Label("自动去广告", systemImage: "shield.lefthalf.filled")
-                }
-                Divider()
-                Section("播放速度") {
-                    ForEach([0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { s in
-                        Button {
-                            setSpeed(s)
-                        } label: {
-                            HStack {
-                                Text("\(s, specifier: "%.2f")x")
-                                if abs(speed - s) < 0.01 { Image(systemName: "checkmark") }
-                            }
-                        }
-                    }
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle.fill")
-                    .font(.system(size: 22))
-                    .foregroundColor(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Color.black.opacity(0.45))
-                    .clipShape(Circle())
-            }
+            speedMenu
         }
         .padding(.horizontal, 18)
         .padding(.top, 20)
+    }
+
+    private var dismissButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.white)
+                .frame(width: 36, height: 36)
+                .background(Color.black.opacity(0.45))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var titleStack: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(video.vod_name).font(.subheadline.weight(.semibold)).foregroundColor(.white).lineLimit(1)
+            Text(episode.title).font(.caption2).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+        }
+    }
+
+    private var speedMenu: some View {
+        Menu {
+            Toggle(isOn: $adFilterEnabled) {
+                Label("自动去广告", systemImage: "shield.lefthalf.filled")
+            }
+            Divider()
+            Section("播放速度") {
+                ForEach(speedOptions, id: \.self) { s in
+                    Button { setSpeed(s) } label: {
+                        HStack {
+                            Text(speedLabel(s))
+                            if abs(speed - s) < 0.01 { Image(systemName: "checkmark") }
+                        }
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle.fill")
+                .font(.system(size: 22))
+                .foregroundColor(.white)
+                .frame(width: 36, height: 36)
+                .background(Color.black.opacity(0.45))
+                .clipShape(Circle())
+        }
+    }
+
+    private func speedLabel(_ s: Float) -> String {
+        let n = String(format: "%.2f", s)
+        return "\(n)x"
     }
 
     // MARK: - 底部控制面板
