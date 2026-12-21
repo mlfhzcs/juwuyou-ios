@@ -13,8 +13,8 @@ enum DDYSService {
     /// 解析 /movie/ 或 /movie/page/N 列表页，返回 [Video]
     static func parseList(_ html: String) -> [Video] {
         var result: [Video] = []
-        // 每个条目区块：a href=/movie/slug 内含 img + 标题
-        let pattern = #"<a[^>]+href="(/movie/[^"#?]+)"[^>]*>(.*?)</a>"#
+        // 普通字符串 + 转义引号，避免原始字符串里 # 与分隔符冲突
+        let pattern = "<a[^>]+href=\"(/movie/[^\"#?]+)\"[^>]*>(.*?)</a>"
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators]) else { return [] }
         let ns = html as NSString
         let matches = re.matches(in: html, options: [], range: NSRange(location: 0, length: ns.length))
@@ -24,8 +24,8 @@ enum DDYSService {
             let block = ns.substring(with: m.range(at: 2))
             let slug = (href as NSString).lastPathComponent
             guard !slug.isEmpty, !seen.contains(slug) else { continue }
-            guard let title = firstCapture(in: block, pattern: #"<h[234][^>]*>(.*?)</h[234]>"#)
-                    ?? firstCapture(in: block, pattern: #"alt="([^"]+)"#) else { continue }
+            guard let title = firstCapture(in: block, pattern: "<h[234][^>]*>(.*?)</h[234]>")
+                    ?? firstCapture(in: block, pattern: "alt=\"([^\"]+)\"") else { continue }
             let cleanTitle = stripTags(title).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !cleanTitle.isEmpty else { continue }
             seen.insert(slug)
@@ -33,9 +33,9 @@ enum DDYSService {
             var v = Video()
             v.vod_id = slug
             v.vod_name = cleanTitle
-            v.vod_pic = firstCapture(in: block, pattern: #"src="([^"]+\.(?:jpg|jpeg|webp|png))""#)
+            v.vod_pic = firstCapture(in: block, pattern: "src=\"([^\"]+\\.(?:jpg|jpeg|webp|png))\"")
                 .map { $0.hasPrefix("http") ? $0 : base + $0 } ?? ""
-            v.vod_remarks = firstCapture(in: block, pattern: #"<span[^>]*class="[^"]*(?:rating|score)[^"]*"[^>]*>(.*?)</span>"#)
+            v.vod_remarks = firstCapture(in: block, pattern: "<span[^>]*class=\"[^\"]*(?:rating|score)[^\"]*\"[^>]*>(.*?)</span>")
                 .map { stripTags($0) } ?? ""
             v.type_name = "低端影视"
             v.vod_play_from = "ddys"
@@ -50,7 +50,7 @@ enum DDYSService {
     /// 形如：switchSource(85874, 'https://xxx/index.m3u8', 'm3u8')
     static func parseDetail(_ html: String) -> [Episode] {
         var episodes: [Episode] = []
-        let pattern = #"switchSource\(\s*\d+\s*,\s*'([^']+)'\s*,\s*'(m3u8|mp4)'"#
+        let pattern = "switchSource\\(\\s*\\d+\\s*,\\s*'([^']+)'\\s*,\\s*'(m3u8|mp4)'"
         guard let re = try? NSRegularExpression(pattern: pattern, options: []) else { return [] }
         let ns = html as NSString
         let matches = re.matches(in: html, options: [], range: NSRange(location: 0, length: ns.length))
@@ -74,7 +74,6 @@ enum DDYSService {
     }
 
     static func search(keyword: String) async throws -> [Video] {
-        // 用搜索建议 API 拿 slug，再拼成 Video
         let enc = keyword.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? keyword
         let data = try await get("/api/search-suggest?q=\(enc)")
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -102,9 +101,9 @@ enum DDYSService {
         guard !eps.isEmpty else { return nil }
         var v = Video()
         v.vod_id = slug
-        v.vod_name = firstCapture(in: html, pattern: #"<h1[^>]*>(.*?)</h1>"#)
+        v.vod_name = firstCapture(in: html, pattern: "<h1[^>]*>(.*?)</h1>")
             .map { stripTags($0) } ?? slug
-        v.vod_pic = firstCapture(in: html, pattern: #"src="([^"]+\.(?:jpg|jpeg|webp|png))""#)
+        v.vod_pic = firstCapture(in: html, pattern: "src=\"([^\"]+\\.(?:jpg|jpeg|webp|png))\"")
             .map { $0.hasPrefix("http") ? $0 : base + $0 } ?? ""
         v.type_name = "低端影视"
         v.vod_play_from = eps.map { $0.title }.joined(separator: "$$$")
